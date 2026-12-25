@@ -192,8 +192,12 @@ def ema_update(target_params: dict, encoder_params: dict, tau: float = 0.99) -> 
 
     return updated
 
-# Step 12 - encode_batch (not yet solved)
-# TODO: implement
+# Step 12 - encode_batch
+def encode_batch(obs: torch.Tensor, encoder_params: dict) -> torch.Tensor:
+    # TODO: Batch-encode observations into latent embeddings using encoder params.
+    
+    latent_embs = encoder_forward(obs, encoder_params)
+    return latent_embs
 
 # Step 13 - init_predictor_params (not yet solved)
 # TODO: implement
