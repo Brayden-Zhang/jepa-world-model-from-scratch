@@ -178,8 +178,19 @@ def init_target_encoder(encoder_params: dict) -> dict:
     # TODO: Create the EMA target encoder by deep-copying the online encoder params.
     return {k: v.detach().clone() for k, v in encoder_params.items()}
 
-# Step 11 - ema_update (not yet solved)
-# TODO: implement
+# Step 11 - ema_update
+def ema_update(target_params: dict, encoder_params: dict, tau: float = 0.99) -> dict:
+    # TODO: Refresh target encoder params via EMA of the online encoder.
+    
+    # target_params = tau * target_params + (1-tau) * encoder_params
+    
+    updated = {}
+
+    with torch.no_grad():
+        for key in target_params:
+            updated[key] = tau * target_params[key] + (1-tau) * encoder_params[key]
+
+    return updated
 
 # Step 12 - encode_batch (not yet solved)
 # TODO: implement
