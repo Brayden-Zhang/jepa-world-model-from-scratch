@@ -199,8 +199,31 @@ def encode_batch(obs: torch.Tensor, encoder_params: dict) -> torch.Tensor:
     latent_embs = encoder_forward(obs, encoder_params)
     return latent_embs
 
-# Step 13 - init_predictor_params (not yet solved)
-# TODO: implement
+# Step 13 - init_predictor_params
+import torch
+
+def init_predictor_params(
+    latent_dim: int = 32,
+    action_dim: int = 4,
+    hidden_dim: int = 64,
+    seed: int = 0,
+) -> dict:
+    # Initialize and return a dict of MLP predictor parameters.
+    torch.manual_seed(seed)
+
+    def _weights(shape):
+        return (torch.randn(shape) * 0.02).requires_grad_(True)
+
+    def _bias(shape):
+        return torch.zeros(shape, requires_grad=True)
+
+    return {
+        "action_embed_w": _weights((action_dim, latent_dim)),
+        "fc1_w": _weights((hidden_dim, 2 * latent_dim)),
+        "fc1_b": _bias((hidden_dim,)),
+        "fc2_w": _weights((latent_dim, hidden_dim)),
+        "fc2_b": _bias((latent_dim,)),
+    }
 
 # Step 14 - embed_action (not yet solved)
 # TODO: implement
