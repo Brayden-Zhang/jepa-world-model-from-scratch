@@ -146,8 +146,32 @@ def init_encoder_params(obs_channels: int = 1, room_size: int = 8, latent_dim: i
         "fc_b": _bias((latent_dim,)),
     }
 
-# Step 9 - encoder_forward (not yet solved)
-# TODO: implement
+# Step 9 - encoder_forward
+def encoder_forward(obs: torch.Tensor, encoder_params: dict) -> torch.Tensor:
+    # TODO: Run a small two-layer CNN that maps pixel observations to latent embeddings.
+    
+    # obs: (b, c, h, w)
+
+    conv1 = F.relu(
+        F.conv2d(
+            obs,
+            encoder_params["conv1_w"],
+            encoder_params["conv1_b"],
+            stride=1,
+            padding=1,
+        )
+    )
+    conv2 = F.relu(
+        F.conv2d(
+            conv1,
+            encoder_params["conv2_w"],
+            encoder_params["conv2_b"],
+            stride=2,
+            padding=1,
+        )
+    )
+    flat = conv2.flatten(start_dim=1)
+    return F.linear(flat, encoder_params["fc_w"], encoder_params["fc_b"])
 
 # Step 10 - init_target_encoder (not yet solved)
 # TODO: implement
