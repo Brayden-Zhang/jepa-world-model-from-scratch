@@ -63,8 +63,47 @@ def env_step(state: torch.Tensor, action: int, room_size: int = 8) -> tuple[torc
 
     return next_state, next_observation
 
-# Step 6 - collect_random_transitions (not yet solved)
-# TODO: implement
+# Step 6 - collect_random_transitions
+import torch
+
+def collect_random_transitions(num_transitions: int, room_size: int = 8, seed: int = 0) -> dict:
+    generator = torch.Generator().manual_seed(seed)
+    state, obs = env_reset(room_size=room_size, seed=seed)
+
+    observations = []
+    actions = []
+    next_observations = []
+    states = []
+    next_states = []
+
+    for _ in range(num_transitions):
+        action = int(torch.randint(0, 4, (1,), generator=generator).item())
+        next_state, next_obs = env_step(state, action, room_size=room_size)
+
+        observations.append(obs)
+        actions.append(action)
+        next_observations.append(next_obs)
+        states.append(state)
+        next_states.append(next_state)
+
+        state, obs = next_state, next_obs
+
+    if num_transitions == 0:
+        return {
+            "observations": torch.empty((0, 1, room_size, room_size), dtype=torch.float32),
+            "actions": torch.empty((0,), dtype=torch.long),
+            "next_observations": torch.empty((0, 1, room_size, room_size), dtype=torch.float32),
+            "states": torch.empty((0, 2), dtype=torch.float32),
+            "next_states": torch.empty((0, 2), dtype=torch.float32),
+        }
+
+    return {
+        "observations": torch.stack([torch.as_tensor(o, dtype=torch.float32) for o in observations]),
+        "actions": torch.tensor(actions, dtype=torch.long),
+        "next_observations": torch.stack([torch.as_tensor(o, dtype=torch.float32) for o in next_observations]),
+        "states": torch.stack([torch.as_tensor(s, dtype=torch.float32) for s in states]),
+        "next_states": torch.stack([torch.as_tensor(s, dtype=torch.float32) for s in next_states]),
+    }
 
 # Step 7 - build_transition_dataset (not yet solved)
 # TODO: implement
